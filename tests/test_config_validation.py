@@ -384,8 +384,9 @@ def test_strict_rejects_chembl_smiles_native_chemprop_runtime_branch() -> None:
     assert "CFG_MODEL_NOT_SUPPORTED_FOR_PROFILE" in codes
 
 
-def test_strict_allows_chembl_target_pin_with_curate_row_filters() -> None:
-    nodes = ["get_data", "curate", "label.ic50", "featurize.rdkit", "split", "train"]
+@pytest.mark.parametrize("feature_input", ["featurize.rdkit", "featurize.morgan"])
+def test_strict_allows_chembl_target_pin_with_curate_row_filters(feature_input: str) -> None:
+    nodes = ["get_data", "curate", "label.ic50", feature_input, "split", "train"]
     cfg = _base_config(nodes)
     cfg["global"]["task_type"] = "regression"
     cfg["global"]["target_column"] = "pIC50"

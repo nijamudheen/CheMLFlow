@@ -340,7 +340,9 @@ different primary metric.
   `pipeline.feature_input: featurize.morgan`.
 - `chemprop` and `chemeleon` default to `pipeline.feature_input: smiles_native`
   when that axis is omitted.
-- `reg_chembl_ic50` defaults `global.target_column` to `pIC50`.
+- `reg_chembl_ic50` defaults to the `pIC50` target and `featurize.rdkit` descriptors.
+  Use `featurize.morgan` for Morgan fingerprints, or include both values in the
+  `pipeline.feature_input` search axis to compare the two representations.
 - For comparisons across pipelines, strongly consider
   `split.require_disjoint: true` and `split.require_full_test_coverage: true`.
 

@@ -1503,7 +1503,7 @@ def test_generate_doe_requires_regression_target_column_for_local_csv(tmp_path: 
     assert summary["issue_counts"].get("DOE_TARGET_COLUMN_MISSING", 0) == 1
 
 
-def test_generate_doe_reg_chembl_defaults_target_column_to_pic50(tmp_path: Path) -> None:
+def test_generate_doe_reg_chembl_defaults_to_pic50_and_rdkit(tmp_path: Path) -> None:
     spec = {
         "version": 1,
         "dataset": {
@@ -1531,6 +1531,8 @@ def test_generate_doe_reg_chembl_defaults_target_column_to_pic50(tmp_path: Path)
     config_path = Path(result["valid_cases"][0]["config_path"])
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     assert config["global"]["target_column"] == "pIC50"
+    assert config["pipeline"]["feature_input"] == "featurize.rdkit"
+    assert "featurize.rdkit" in config["pipeline"]["nodes"]
 
 
 def test_generate_doe_reg_local_csv_ic50_inserts_label_step(tmp_path: Path) -> None:
@@ -1769,7 +1771,10 @@ def test_generate_doe_records_dirty_git_provenance(tmp_path: Path, monkeypatch: 
     assert summary["git_diff_hash"]
 
 
-def test_generate_doe_reg_chembl_propagates_target_pin_and_row_filters(tmp_path: Path) -> None:
+@pytest.mark.parametrize("feature_input", ["featurize.rdkit", "featurize.morgan"])
+def test_generate_doe_reg_chembl_propagates_target_pin_and_row_filters(
+    tmp_path: Path, feature_input: str
+) -> None:
     spec = {
         "version": 1,
         "dataset": {
@@ -1788,7 +1793,7 @@ def test_generate_doe_reg_chembl_propagates_target_pin_and_row_filters(tmp_path:
         "search_space": {
             "split.mode": ["holdout"],
             "split.strategy": ["scaffold"],
-            "pipeline.feature_input": ["featurize.rdkit"],
+            "pipeline.feature_input": [feature_input],
             "pipeline.preprocess": [False],
             "pipeline.select": [False],
             "pipeline.explain": [False],
@@ -1818,8 +1823,8 @@ def test_generate_doe_reg_chembl_propagates_target_pin_and_row_filters(tmp_path:
         "standard_relation": ["="],
     }
     assert "featurize.lipinski" not in nodes
-    assert nodes.index("label.ic50") < nodes.index("featurize.rdkit")
-    assert nodes.index("featurize.rdkit") < nodes.index("split")
+    assert config["pipeline"]["feature_input"] == feature_input
+    assert nodes.index("label.ic50") < nodes.index(feature_input) < nodes.index("split")
 
 
 def test_generate_doe_validates_invalid_dedupe_strategy(tmp_path: Path) -> None:

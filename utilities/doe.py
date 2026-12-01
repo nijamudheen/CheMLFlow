@@ -151,7 +151,7 @@ PROFILE_SPECS: dict[str, ProfileSpec] = {
         task_type="regression",
         train_node="train",
         default_source="chembl",
-        allowed_feature_inputs=("featurize.rdkit",),
+        allowed_feature_inputs=("featurize.rdkit", "featurize.morgan"),
         allowed_models=("random_forest", "svm", "decision_tree", "xgboost", "ensemble", "dl_*"),
         supports_label_normalize=False,
         supports_label_ic50=True,
@@ -1294,6 +1294,8 @@ def _profile_default_feature_input(profile: ProfileSpec, model_type: str) -> str
         if "smiles_native" in set(profile.allowed_feature_inputs):
             return "smiles_native"
         return "none"
+    if profile.name == "reg_chembl_ic50":
+        return "featurize.rdkit"
     allowed_inputs = set(profile.allowed_feature_inputs)
     preferred = ("featurize.morgan", "featurize.rdkit", "featurize.none")
     for candidate in preferred:
@@ -1957,14 +1959,6 @@ def _validate_case(
                 path="train.model.foundation_checkpoint",
                 message="CheMeleon runs require train.model.foundation_checkpoint to point to the .pt checkpoint.",
             )
-    if profile.name == "reg_chembl_ic50" and "featurize.rdkit" not in nodes:
-        _add_issue(
-            issues,
-            code="DOE_FEATURE_INPUT_NOT_SUPPORTED",
-            path="pipeline.nodes",
-            message="reg_chembl_ic50 profile currently requires featurize.rdkit for model input.",
-        )
-
     if has_select and not has_preprocess:
         _add_issue(
             issues,

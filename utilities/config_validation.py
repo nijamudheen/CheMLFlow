@@ -168,7 +168,7 @@ _RUNTIME_PROFILE_CONTRACTS: dict[str, dict[str, Any]] = {
         "allowed_models": ("random_forest", "svm", "decision_tree", "xgboost", "ensemble", "chemprop", "chemeleon", _DL_WILDCARD),
     },
     "reg_chembl_ic50": {
-        "allowed_feature_inputs": ("featurize.rdkit",),
+        "allowed_feature_inputs": ("featurize.rdkit", "featurize.morgan"),
         "allowed_models": ("random_forest", "svm", "decision_tree", "xgboost", "ensemble", _DL_WILDCARD),
     },
     "clf_local_csv": {
